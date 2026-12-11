@@ -1,0 +1,1982 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Age of Origins 行軍加速シミュレーター</title>
+  <style>
+    :root {
+      --bg: #0b111b;
+      --bg-panel: #131c2b;
+      --bg-panel-2: #192438;
+      --bg-input: #0e1624;
+      --border: #26354d;
+      --border-light: #354968;
+      --text: #e6edf7;
+      --text-muted: #93a4bd;
+      --text-dim: #697b96;
+      --gold: #f59e0b;
+      --gold-bg: rgba(245, 158, 11, 0.14);
+      --gold-border: rgba(245, 158, 11, 0.45);
+      --cyan: #38bdf8;
+      --cyan-bg: rgba(56, 189, 248, 0.14);
+      --cyan-border: rgba(56, 189, 248, 0.45);
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --green-border: rgba(16, 185, 129, 0.45);
+      --red: #f43f5e;
+      --red-bg: rgba(244, 63, 94, 0.14);
+      --red-border: rgba(244, 63, 94, 0.45);
+      --purple: #a78bfa;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top right, #16233a 0%, var(--bg) 48%);
+      color: var(--text);
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0b111b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 18px;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3);
+      flex-shrink: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: 0.02em;
+    }
+
+    .subtitle {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-light);
+      background: var(--bg-panel-2);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .btn:hover {
+      background: #23334e;
+      border-color: #4b658f;
+    }
+
+    .btn-sm {
+      padding: 4px 9px;
+      font-size: 0.78rem;
+    }
+
+    .btn-gold {
+      background: var(--gold-bg);
+      border-color: var(--gold-border);
+      color: #fbbf24;
+    }
+
+    .btn-gold:hover {
+      background: rgba(245, 158, 11, 0.24);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      background: var(--bg-panel);
+      padding: 6px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: inherit;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #1f314d, #263c5e);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border-light);
+    }
+
+    .tab-btn:not(.active):hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 370px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .grid-main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .card:last-child {
+      margin-bottom: 0;
+    }
+
+    .card-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin: 0 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: #f8fafc;
+    }
+
+    .section-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 16px 0;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    label.field-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .input-unit {
+      display: flex;
+      align-items: center;
+      flex: 1;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      transition: border-color 0.15s;
+    }
+
+    .input-unit:focus-within {
+      border-color: var(--cyan);
+    }
+
+    .input-unit input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 9px 10px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .input-unit span {
+      padding: 0 10px 0 4px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      font-family: inherit;
+    }
+
+    .chip:hover {
+      border-color: var(--cyan-border);
+      color: var(--text);
+      background: #142238;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+
+    .segmented button.active {
+      background: var(--bg-panel-2);
+      color: #fff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .mode-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .mode-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .mode-option:hover {
+      border-color: var(--border-light);
+    }
+
+    .mode-option.active {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .mode-option input {
+      margin-top: 3px;
+      accent-color: var(--cyan);
+    }
+
+    .mode-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .mode-desc {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .weight-box {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(245, 158, 11, 0.07);
+      border: 1px solid var(--gold-border);
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .range-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--gold);
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .checkbox-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-inline input {
+      accent-color: var(--cyan);
+    }
+
+    .banner {
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+      border: 1px solid transparent;
+    }
+
+    .banner-warn {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: #fda4af;
+    }
+
+    .banner-info {
+      background: var(--cyan-bg);
+      border-color: var(--cyan-border);
+      color: #bae6fd;
+    }
+
+    .banner-ok {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: #a7f3d0;
+    }
+
+    .summary-hero {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .summary-hero {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .stat-box {
+      background: var(--bg-panel-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-box.gold {
+      border-color: var(--gold-border);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.12), rgba(245, 158, 11, 0.03));
+    }
+
+    .stat-box.cyan {
+      border-color: var(--cyan-border);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.12), rgba(56, 189, 248, 0.03));
+    }
+
+    .stat-box.green {
+      border-color: var(--green-border);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.12), rgba(16, 185, 129, 0.03));
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stat-val {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-top: 2px;
+      letter-spacing: -0.01em;
+    }
+
+    .stat-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-gold {
+      background: var(--gold-bg);
+      color: #fbbf24;
+      border: 1px solid var(--gold-border);
+    }
+
+    .badge-cyan {
+      background: var(--cyan-bg);
+      color: #7dd3fc;
+      border: 1px solid var(--cyan-border);
+    }
+
+    .badge-green {
+      background: var(--green-bg);
+      color: #34d399;
+      border: 1px solid var(--green-border);
+    }
+
+    .badge-red {
+      background: var(--red-bg);
+      color: #fb7185;
+      border: 1px solid var(--red-border);
+    }
+
+    .badge-muted {
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .order-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .order-compare {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .compare-box {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+    }
+
+    .compare-box.winner {
+      border-color: var(--green-border);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tl-item {
+      display: grid;
+      grid-template-columns: 108px 1fr 118px;
+      gap: 10px;
+      align-items: center;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+
+    @media (max-width: 600px) {
+      .tl-item {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+    }
+
+    .tl-bar-wrap {
+      height: 10px;
+      border-radius: 999px;
+      background: #1c293f;
+      overflow: hidden;
+      margin-top: 5px;
+      position: relative;
+    }
+
+    .tl-bar-rem {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .tl-bar-saved {
+      position: absolute;
+      top: 0;
+      height: 100%;
+      opacity: 0.35;
+      transition: all 0.25s ease;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+    }
+
+    th {
+      background: var(--bg-panel-2);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+    }
+
+    tbody tr {
+      background: var(--bg-input);
+      transition: background 0.12s ease;
+    }
+
+    tbody tr.clickable {
+      cursor: pointer;
+    }
+
+    tbody tr.clickable:hover {
+      background: #18263d;
+    }
+
+    tbody tr.selected {
+      background: rgba(56, 189, 248, 0.14);
+      box-shadow: inset 3px 0 0 var(--cyan);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .ta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .ta-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ta-card.recommended {
+      border-color: var(--green-border);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.12), rgba(16, 185, 129, 0.03));
+    }
+
+    .ta-card.impossible {
+      opacity: 0.58;
+      border-style: dashed;
+    }
+
+    .ta-big-time {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    .note-text {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    footer {
+      margin-top: 26px;
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--text-dim);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">AoO</div>
+        <div>
+          <h1>Age of Origins 行軍加速シミュレーター</h1>
+          <div class="subtitle">50%・25%加速の最適枚数計算 / 操作遅延の順序検証 / TA同時着弾タイミング算出</div>
+        </div>
+      </div>
+      <button class="btn btn-sm" id="btnReset">初期値にリセット</button>
+    </header>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="sa" role="tab" aria-selected="true">SA・通常移動 最適計算</button>
+      <button class="tab-btn" data-tab="ta" role="tab" aria-selected="false">TA合わせ（同時着弾）計算</button>
+    </div>
+
+    <!-- ==================== TAB 1: SA / NORMAL ==================== -->
+    <section id="tab-sa" class="tab-content active">
+      <div class="grid-main">
+        <!-- Input Sidebar -->
+        <div>
+          <div class="card">
+            <h2 class="card-title">行軍条件の設定</h2>
+
+            <div class="form-group">
+              <label class="field-label">
+                <span>元の行軍時間</span>
+                <span id="origTotalLabel" class="num" style="color: var(--cyan);">300秒 (5:00)</span>
+              </label>
+              <div class="input-row">
+                <div class="input-unit">
+                  <input type="number" id="origMin" min="0" max="999" step="1" value="5" />
+                  <span>分</span>
+                </div>
+                <div class="input-unit">
+                  <input type="number" id="origSec" min="0" max="59" step="1" value="0" />
+                  <span>秒</span>
+                </div>
+              </div>
+              <div class="chips" id="origPresets">
+                <button class="chip" data-sec="60">1分</button>
+                <button class="chip" data-sec="120">2分</button>
+                <button class="chip" data-sec="180">3分</button>
+                <button class="chip" data-sec="300">5分</button>
+                <button class="chip" data-sec="600">10分</button>
+                <button class="chip" data-sec="900">15分</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label">
+                <span>目標秒数（これ以下にする）</span>
+                <span id="targetBasisLabel" style="font-size:0.75rem; color: var(--text-dim);">総到着時間基準</span>
+              </label>
+              <div class="input-row">
+                <div class="input-unit">
+                  <input type="number" id="targetSec" min="0.5" max="3600" step="0.5" value="3" />
+                  <span>秒以下</span>
+                </div>
+              </div>
+              <div class="chips" id="targetPresets">
+                <button class="chip" data-target="2">2秒 (SA)</button>
+                <button class="chip" data-target="3">3秒 (SA)</button>
+                <button class="chip" data-target="5">5秒</button>
+                <button class="chip" data-target="10">10秒</button>
+                <button class="chip" data-target="20">20秒 (節約)</button>
+              </div>
+              <div style="margin-top: 9px;">
+                <div class="segmented" id="basisToggle">
+                  <button type="button" class="active" data-basis="total">総到着時間で判定</button>
+                  <button type="button" data-basis="rem">加速後の残り秒数で判定</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-divider"></div>
+
+            <div class="form-group">
+              <label class="field-label"><span>最適化の優先基準</span></label>
+              <div class="mode-list" id="optModes">
+                <label class="mode-option active">
+                  <input type="radio" name="optMode" value="cost" checked />
+                  <div>
+                    <div class="mode-title">コスパ最適（重み付け最小）</div>
+                    <div class="mode-desc">50%と25%の価値比を考慮して総コスト最小を算出</div>
+                  </div>
+                </label>
+                <label class="mode-option">
+                  <input type="radio" name="optMode" value="count" />
+                  <div>
+                    <div class="mode-title">総枚数最小（タップ回数優先）</div>
+                    <div class="mode-desc">50%＋25%の合計使用枚数を最も少なくする</div>
+                  </div>
+                </label>
+                <label class="mode-option">
+                  <input type="radio" name="optMode" value="min50" />
+                  <div>
+                    <div class="mode-title">50%加速の消費を最小化</div>
+                    <div class="mode-desc">貴重な50%を温存し、25%を優先的に使う</div>
+                  </div>
+                </label>
+              </div>
+
+              <div class="weight-box" id="weightBox">
+                <label class="field-label" style="margin-bottom:2px; color:#fbbf24;">
+                  <span>50%加速 1枚の重み（対25%）</span>
+                  <span id="weightVal" class="num">2.41</span>
+                </label>
+                <div class="range-row">
+                  <input type="range" id="weight50" min="1.0" max="4.0" step="0.01" value="2.41" />
+                </div>
+                <div class="chips">
+                  <button class="chip" data-w="2.41">理論換算 (2.41)</button>
+                  <button class="chip" data-w="2.50">ショップ比 (2.50)</button>
+                  <button class="chip" data-w="2.00">均等寄り (2.00)</button>
+                  <button class="chip" data-w="3.00">50%温存 (3.00)</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-divider"></div>
+
+            <div class="form-group">
+              <label class="field-label"><span>実戦パラメータ（遅延・手持ち上限）</span></label>
+              <div class="input-row" style="margin-bottom: 10px;">
+                <div style="flex:1;">
+                  <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">初動遅延 t₀（出発→1回目）</div>
+                  <div class="input-unit">
+                    <input type="number" id="initDelay" min="0" max="60" step="0.1" value="0" />
+                    <span>秒</span>
+                  </div>
+                </div>
+                <div style="flex:1;">
+                  <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px;">連打間隔 Δt（タップ間）</div>
+                  <div class="input-unit">
+                    <input type="number" id="tapInterval" min="0" max="10" step="0.1" value="0" />
+                    <span>秒</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="input-row">
+                <div style="flex:1;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                    <span style="font-size:0.75rem; color:#fbbf24; font-weight:600;">50%上限</span>
+                    <label class="checkbox-inline">
+                      <input type="checkbox" id="unlim50" checked /> 無制限
+                    </label>
+                  </div>
+                  <div class="input-unit">
+                    <input type="number" id="max50" min="0" max="30" step="1" value="10" disabled />
+                    <span>枚</span>
+                  </div>
+                </div>
+                <div style="flex:1;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                    <span style="font-size:0.75rem; color:#7dd3fc; font-weight:600;">25%上限</span>
+                    <label class="checkbox-inline">
+                      <input type="checkbox" id="unlim25" checked /> 無制限
+                    </label>
+                  </div>
+                  <div class="input-unit">
+                    <input type="number" id="max25" min="0" max="50" step="1" value="20" disabled />
+                    <span>枚</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results Main Column -->
+        <div>
+          <div id="saAlertArea"></div>
+
+          <!-- Best Result Summary -->
+          <div class="card">
+            <h2 class="card-title">
+              <span id="selectedPlanTitle">最適構成の計算結果</span>
+              <span id="selectedPlanBadge" class="badge badge-green">最適</span>
+            </h2>
+
+            <div class="summary-hero" id="summaryHero"></div>
+
+            <div id="orderCheckArea"></div>
+          </div>
+
+          <!-- Timeline -->
+          <div class="card">
+            <h2 class="card-title">
+              <span>ステップ別タイムライン</span>
+              <span id="timelineSubtitle" class="note-text">各タップの短縮秒数と残り時間</span>
+            </h2>
+            <div class="timeline-list" id="timelineList"></div>
+          </div>
+
+          <!-- Candidates Table -->
+          <div class="card">
+            <h2 class="card-title">
+              <span>候補組み合わせ一覧（行クリックで詳細切替）</span>
+              <span id="candCount" class="badge badge-muted">0件</span>
+            </h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>構成（50% / 25%）</th>
+                    <th>合計枚数</th>
+                    <th>総到着時間</th>
+                    <th>加速後残り</th>
+                    <th>短縮秒数</th>
+                    <th>コスト指数</th>
+                    <th>評価</th>
+                  </tr>
+                </thead>
+                <tbody id="candidatesBody"></tbody>
+              </table>
+            </div>
+            <div class="note-text" style="margin-top: 8px;">
+              ※50%の使用枚数ごとに、目標を満たす最小の25%枚数（非冗長候補）を抽出しています。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: TA SYNC ==================== -->
+    <section id="tab-ta" class="tab-content">
+      <div class="grid-main">
+        <!-- TA Input -->
+        <div>
+          <div class="card">
+            <h2 class="card-title">TA（同時着弾）条件設定</h2>
+
+            <div class="form-group">
+              <div class="segmented" id="taModeToggle">
+                <button type="button" class="active" data-tamode="diff">時間差 Δ を直接入力</button>
+                <button type="button" data-tamode="both">双方の残り時間から算出</button>
+              </div>
+            </div>
+
+            <div id="taDiffInputs">
+              <div class="form-group">
+                <label class="field-label">
+                  <span>先行部隊との時間差 Δ（自分が何秒遅れか）</span>
+                </label>
+                <div class="input-unit">
+                  <input type="number" id="taDelta" min="0.5" max="1800" step="0.5" value="15" />
+                  <span>秒遅れ</span>
+                </div>
+                <div class="chips" id="taDeltaPresets">
+                  <button class="chip" data-d="5">5秒</button>
+                  <button class="chip" data-d="10">10秒</button>
+                  <button class="chip" data-d="15">15秒</button>
+                  <button class="chip" data-d="20">20秒</button>
+                  <button class="chip" data-d="30">30秒</button>
+                  <button class="chip" data-d="45">45秒</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="field-label">
+                  <span>自分の現在の残り行軍時間（実行可否チェック用）</span>
+                </label>
+                <div class="input-row">
+                  <div class="input-unit">
+                    <input type="number" id="taMyMin" min="0" max="999" step="1" value="1" />
+                    <span>分</span>
+                  </div>
+                  <div class="input-unit">
+                    <input type="number" id="taMySec" min="0" max="59" step="1" value="30" />
+                    <span>秒</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="taBothInputs" style="display:none;">
+              <div class="form-group">
+                <label class="field-label"><span>先行部隊（基準）の残り時間</span></label>
+                <div class="input-row">
+                  <div class="input-unit">
+                    <input type="number" id="taLeadMin" min="0" max="999" step="1" value="1" />
+                    <span>分</span>
+                  </div>
+                  <div class="input-unit">
+                    <input type="number" id="taLeadSec" min="0" max="59" step="1" value="15" />
+                    <span>秒</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="field-label"><span>自分の残り時間</span></label>
+                <div class="input-row">
+                  <div class="input-unit">
+                    <input type="number" id="taSelfMin" min="0" max="999" step="1" value="1" />
+                    <span>分</span>
+                  </div>
+                  <div class="input-unit">
+                    <input type="number" id="taSelfSec" min="0" max="59" step="1" value="30" />
+                    <span>秒</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-divider"></div>
+
+            <div class="form-group">
+              <label class="field-label">
+                <span>2枚連続使用時のタップ間隔 Δt</span>
+              </label>
+              <div class="input-unit">
+                <input type="number" id="taTapInterval" min="0" max="5" step="0.1" value="0.5" />
+                <span>秒</span>
+              </div>
+              <div class="note-text" style="margin-top:6px;">
+                2枚で合わせる場合、1枚目と2枚目の間隔 Δt 分だけ早めに押す必要があります（式：R = (Δ + (1 − r₂) × Δt) ÷ (1 − r₁ × r₂)）。
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TA Results -->
+        <div>
+          <div id="taSummaryBanner"></div>
+
+          <div class="card">
+            <h2 class="card-title">
+              <span>ジャスト合流できる加速タイミング</span>
+              <span id="taCurrentDeltaBadge" class="badge badge-cyan">時間差 15.0秒</span>
+            </h2>
+            <div class="ta-grid" id="taCards"></div>
+            <div class="note-text">
+              ※「押すべき残り時間」に自分の残り行軍時間が達した瞬間に加速を押すと、先行部隊と同時着弾します。2枚構成は必ず50%を先に押してください。
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">
+              <span>TA合わせ クイック早見表（5秒〜60秒）</span>
+              <span class="note-text">行クリックで時間差 Δ に反映</span>
+            </h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>時間差 Δ</th>
+                    <th>25%×1 (4Δ)</th>
+                    <th>50%×1 (2Δ)</th>
+                    <th>25%×2 (2.29Δ)</th>
+                    <th>50%+25% (1.6Δ)</th>
+                    <th>50%×2 (1.33Δ)</th>
+                  </tr>
+                </thead>
+                <tbody id="taRefBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Age of Origins 行軍加速シミュレーター — ローカル完結版（オフライン動作対応）
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- Utilities ----------
+      function fmtSec(sec, digits = 1) {
+        if (!Number.isFinite(sec)) return '—';
+        return sec.toFixed(digits) + '秒';
+      }
+
+      function fmtMMSS(sec, showDecimal = false) {
+        if (!Number.isFinite(sec) || sec < 0) return '—';
+        const total = showDecimal ? Math.round(sec * 10) / 10 : Math.round(sec);
+        const mins = Math.floor(total / 60);
+        const rem = total - mins * 60;
+        if (mins <= 0) {
+          return showDecimal ? rem.toFixed(1) + '秒' : Math.round(rem) + '秒';
+        }
+        const secStr = showDecimal
+          ? (rem < 10 ? '0' : '') + rem.toFixed(1)
+          : (rem < 10 ? '0' : '') + Math.round(rem);
+        return mins + ':' + secStr;
+      }
+
+      function clampNum(val, min, max, fallback) {
+        const n = parseFloat(val);
+        if (!Number.isFinite(n)) return fallback;
+        return Math.min(max, Math.max(min, n));
+      }
+
+      // ---------- Simulation Core ----------
+      /**
+       * Simulate a sequence of speedups.
+       * seq: array of factors (0.5 for 50% speedup, 0.75 for 25% speedup)
+       */
+      function simulateSequence(origSec, seq, initDelay, tapInterval) {
+        let elapsed = 0;
+        let rem = origSec;
+        const steps = [];
+        let wastedTaps = 0;
+
+        if (seq.length === 0) {
+          steps.push({
+            type: 'walk',
+            label: '通常行軍（加速なし）',
+            wait: origSec,
+            before: origSec,
+            after: 0,
+            saved: 0,
+            elapsedAfter: origSec
+          });
+          return {
+            totalTime: origSec,
+            finalRem: origSec,
+            elapsedBeforeFinish: 0,
+            savedTotal: 0,
+            usedCount: 0,
+            wastedTaps: 0,
+            steps
+          };
+        }
+
+        // Initial delay before 1st tap
+        if (initDelay > 0) {
+          const w = Math.min(initDelay, rem);
+          const before = rem;
+          rem -= w;
+          elapsed += w;
+          steps.push({
+            type: 'delay',
+            label: '初動待機 (t₀)',
+            wait: w,
+            before,
+            after: rem,
+            saved: 0,
+            elapsedAfter: elapsed
+          });
+        }
+
+        let usedCount = 0;
+        for (let i = 0; i < seq.length; i++) {
+          if (i > 0 && tapInterval > 0) {
+            if (rem <= 0) {
+              wastedTaps += (seq.length - i);
+              break;
+            }
+            const w = Math.min(tapInterval, rem);
+            rem -= w;
+            elapsed += w;
+          }
+
+          if (rem <= 1e-9) {
+            wastedTaps += (seq.length - i);
+            break;
+          }
+
+          const factor = seq[i];
+          const before = rem;
+          const after = before * factor;
+          const saved = before - after;
+          rem = after;
+          usedCount++;
+
+          steps.push({
+            type: factor === 0.5 ? 's50' : 's25',
+            stepNo: usedCount,
+            label: `${usedCount}回目: ${factor === 0.5 ? '50%加速' : '25%加速'}`,
+            intervalWait: i > 0 ? tapInterval : 0,
+            before,
+            after,
+            saved,
+            elapsedAfter: elapsed
+          });
+        }
+
+        const finalRem = Math.max(0, rem);
+        const totalTime = elapsed + finalRem;
+
+        if (finalRem > 1e-6) {
+          steps.push({
+            type: 'walk',
+            label: '残り時間を通常歩行',
+            wait: finalRem,
+            before: finalRem,
+            after: 0,
+            saved: 0,
+            elapsedAfter: totalTime
+          });
+        }
+
+        return {
+          totalTime,
+          finalRem,
+          elapsedBeforeFinish: elapsed,
+          savedTotal: Math.max(0, origSec - totalTime),
+          usedCount,
+          wastedTaps,
+          steps
+        };
+      }
+
+      function buildSeq50First(n50, n25) {
+        const arr = [];
+        for (let i = 0; i < n50; i++) arr.push(0.5);
+        for (let i = 0; i < n25; i++) arr.push(0.75);
+        return arr;
+      }
+
+      function buildSeq25First(n50, n25) {
+        const arr = [];
+        for (let i = 0; i < n25; i++) arr.push(0.75);
+        for (let i = 0; i < n50; i++) arr.push(0.5);
+        return arr;
+      }
+
+      // ---------- App State ----------
+      const state = {
+        activeTab: 'sa',
+        basis: 'total', // 'total' | 'rem'
+        optMode: 'cost', // 'cost' | 'count' | 'min50'
+        selectedKey: null, // "n50-n25"
+        taMode: 'diff' // 'diff' | 'both'
+      };
+
+      // ---------- DOM Refs ----------
+      const el = {
+        origMin: document.getElementById('origMin'),
+        origSec: document.getElementById('origSec'),
+        origTotalLabel: document.getElementById('origTotalLabel'),
+        targetSec: document.getElementById('targetSec'),
+        targetBasisLabel: document.getElementById('targetBasisLabel'),
+        weight50: document.getElementById('weight50'),
+        weightVal: document.getElementById('weightVal'),
+        weightBox: document.getElementById('weightBox'),
+        initDelay: document.getElementById('initDelay'),
+        tapInterval: document.getElementById('tapInterval'),
+        unlim50: document.getElementById('unlim50'),
+        max50: document.getElementById('max50'),
+        unlim25: document.getElementById('unlim25'),
+        max25: document.getElementById('max25'),
+        saAlertArea: document.getElementById('saAlertArea'),
+        selectedPlanTitle: document.getElementById('selectedPlanTitle'),
+        selectedPlanBadge: document.getElementById('selectedPlanBadge'),
+        summaryHero: document.getElementById('summaryHero'),
+        orderCheckArea: document.getElementById('orderCheckArea'),
+        timelineList: document.getElementById('timelineList'),
+        timelineSubtitle: document.getElementById('timelineSubtitle'),
+        candidatesBody: document.getElementById('candidatesBody'),
+        candCount: document.getElementById('candCount'),
+        // TA
+        taDiffInputs: document.getElementById('taDiffInputs'),
+        taBothInputs: document.getElementById('taBothInputs'),
+        taDelta: document.getElementById('taDelta'),
+        taMyMin: document.getElementById('taMyMin'),
+        taMySec: document.getElementById('taMySec'),
+        taLeadMin: document.getElementById('taLeadMin'),
+        taLeadSec: document.getElementById('taLeadSec'),
+        taSelfMin: document.getElementById('taSelfMin'),
+        taSelfSec: document.getElementById('taSelfSec'),
+        taTapInterval: document.getElementById('taTapInterval'),
+        taSummaryBanner: document.getElementById('taSummaryBanner'),
+        taCurrentDeltaBadge: document.getElementById('taCurrentDeltaBadge'),
+        taCards: document.getElementById('taCards'),
+        taRefBody: document.getElementById('taRefBody')
+      };
+
+      // ---------- SA Calculation & Render ----------
+      function computeSACandidates() {
+        const mins = clampNum(el.origMin.value, 0, 999, 5);
+        const secs = clampNum(el.origSec.value, 0, 59, 0);
+        const origSec = Math.max(1, mins * 60 + secs);
+        el.origTotalLabel.textContent = `${origSec}秒 (${fmtMMSS(origSec)})`;
+
+        const target = clampNum(el.targetSec.value, 0.1, 36000, 3);
+        const weight50 = clampNum(el.weight50.value, 1.0, 4.0, 2.41);
+        el.weightVal.textContent = weight50.toFixed(2);
+        el.weightBox.style.display = state.optMode === 'cost' ? 'block' : 'none';
+        el.targetBasisLabel.textContent = state.basis === 'total' ? '総到着時間基準' : '加速後残り秒数基準';
+
+        const initDelay = clampNum(el.initDelay.value, 0, 600, 0);
+        const tapInterval = clampNum(el.tapInterval.value, 0, 60, 0);
+
+        const cap50 = el.unlim50.checked ? 22 : Math.floor(clampNum(el.max50.value, 0, 30, 0));
+        const cap25 = el.unlim25.checked ? 45 : Math.floor(clampNum(el.max25.value, 0, 60, 0));
+
+        const checkMetric = (sim) => (state.basis === 'total' ? sim.totalTime : sim.finalRem);
+
+        const feasible = [];
+        let bestFallback = null;
+
+        // Check if 0 speedups already meets target
+        const zeroSim = simulateSequence(origSec, [], initDelay, tapInterval);
+        if (checkMetric(zeroSim) <= target + 1e-9) {
+          feasible.push({
+            key: '0-0',
+            n50: 0,
+            n25: 0,
+            totalCount: 0,
+            cost: 0,
+            sim: zeroSim
+          });
+        } else {
+          // For each n50, find minimal n25 that meets target
+          for (let n50 = 0; n50 <= cap50; n50++) {
+            let foundForN50 = false;
+            for (let n25 = 0; n25 <= cap25; n25++) {
+              const seq = buildSeq50First(n50, n25);
+              const sim = simulateSequence(origSec, seq, initDelay, tapInterval);
+
+              // Track closest fallback in case target is unreachable
+              const metricVal = checkMetric(sim);
+              if (
+                sim.wastedTaps === 0 &&
+                (!bestFallback ||
+                  metricVal < bestFallback.metric - 1e-6 ||
+                  (Math.abs(metricVal - bestFallback.metric) <= 1e-6 &&
+                    n50 * weight50 + n25 < bestFallback.cost))
+              ) {
+                bestFallback = {
+                  key: `${n50}-${n25}`,
+                  n50,
+                  n25,
+                  totalCount: n50 + n25,
+                  cost: n50 * weight50 + n25,
+                  metric: metricVal,
+                  sim
+                };
+              }
+
+              if (sim.wastedTaps > 0) {
+                // Further increasing n25 will only waste taps
+                break;
+              }
+
+              if (metricVal <= target + 1e-9) {
+                feasible.push({
+                  key: `${n50}-${n25}`,
+                  n50,
+                  n25,
+                  totalCount: n50 + n25,
+                  cost: n50 * weight50 + n25,
+                  sim
+                });
+                foundForN50 = true;
+                break; // minimal n25 for this n50
+              }
+            }
+            // If n50 alone with 0 of 25% already meets target, no need for larger n50
+            if (foundForN50 && feasible[feasible.length - 1].n25 === 0) {
+              break;
+            }
+          }
+        }
+
+        // Sort candidates according to current optimization mode
+        const sortFn = (a, b) => {
+          if (state.optMode === 'count') {
+            if (a.totalCount !== b.totalCount) return a.totalCount - b.totalCount;
+            if (Math.abs(a.cost - b.cost) > 1e-6) return a.cost - b.cost;
+            return a.sim.totalTime - b.sim.totalTime;
+          } else if (state.optMode === 'min50') {
+            if (a.n50 !== b.n50) return a.n50 - b.n50;
+            if (a.n25 !== b.n25) return a.n25 - b.n25;
+            return a.sim.totalTime - b.sim.totalTime;
+          } else {
+            // 'cost'
+            if (Math.abs(a.cost - b.cost) > 1e-6) return a.cost - b.cost;
+            if (a.totalCount !== b.totalCount) return a.totalCount - b.totalCount;
+            return a.sim.totalTime - b.sim.totalTime;
+          }
+        };
+
+        feasible.sort(sortFn);
+
+        return {
+          origSec,
+          target,
+          weight50,
+          initDelay,
+          tapInterval,
+          feasible,
+          bestFallback
+        };
+      }
+
+      function renderSA() {
+        const res = computeSACandidates();
+        const { origSec, target, initDelay, tapInterval, feasible, bestFallback } = res;
+
+        el.saAlertArea.innerHTML = '';
+
+        let list = feasible;
+        let isImpossible = false;
+
+        if (feasible.length === 0) {
+          isImpossible = true;
+          let reason = '現在の手持ち上限や操作遅延では目標秒数に到達できません。';
+          if (state.basis === 'total' && initDelay > target) {
+            reason = `初動遅延（${fmtSec(initDelay)}）が目標到着時間（${fmtSec(target)}）を超えているため達成できません。`;
+          } else if (state.basis === 'total' && tapInterval > 0) {
+            reason = `連打間隔（${fmtSec(tapInterval)}）や手持ち上限により目標（${fmtSec(target)}）に届きません。`;
+          }
+          el.saAlertArea.innerHTML = `
+            <div class="banner banner-warn">
+              <strong>目標未達：</strong>${reason} 条件内で到達できる最短構成を表示しています。
+            </div>
+          `;
+          list = bestFallback ? [bestFallback] : [];
+        } else if (feasible[0].totalCount === 0) {
+          el.saAlertArea.innerHTML = `
+            <div class="banner banner-ok">
+              元の行軍時間（${fmtSec(origSec, 0)}）がすでに目標（${fmtSec(target)}）以下のため、加速は不要です。
+            </div>
+          `;
+        }
+
+        const bestPlan = list[0] || null;
+        if (!bestPlan) return;
+
+        // Keep selection if still present in list, else default to bestPlan
+        let selected = list.find((c) => c.key === state.selectedKey);
+        if (!selected) {
+          selected = bestPlan;
+          state.selectedKey = selected.key;
+        }
+
+        const isBestSelected = selected.key === bestPlan.key;
+        const modeNames = {
+          cost: 'コスパ最適',
+          count: '総枚数最小',
+          min50: '50%消費最小'
+        };
+
+        el.selectedPlanTitle.textContent = isBestSelected
+          ? `推奨構成（${modeNames[state.optMode]}）`
+          : `選択中の構成（50%×${selected.n50} ＋ 25%×${selected.n25}）`;
+
+        if (isImpossible) {
+          el.selectedPlanBadge.className = 'badge badge-red';
+          el.selectedPlanBadge.textContent = '最短到達案';
+        } else if (isBestSelected) {
+          el.selectedPlanBadge.className = 'badge badge-green';
+          el.selectedPlanBadge.textContent = modeNames[state.optMode];
+        } else {
+          el.selectedPlanBadge.className = 'badge badge-cyan';
+          el.selectedPlanBadge.textContent = '候補プレビュー中';
+        }
+
+        // Render Summary Hero
+        const s = selected.sim;
+        const savedPct = origSec > 0 ? ((s.savedTotal / origSec) * 100).toFixed(1) : '0.0';
+        el.summaryHero.innerHTML = `
+          <div class="stat-box gold">
+            <div class="stat-label">50%加速</div>
+            <div class="stat-val num" style="color:#fbbf24;">${selected.n50}<span style="font-size:0.9rem;">枚</span></div>
+            <div class="stat-sub">先に連打</div>
+          </div>
+          <div class="stat-box cyan">
+            <div class="stat-label">25%加速</div>
+            <div class="stat-val num" style="color:#7dd3fc;">${selected.n25}<span style="font-size:0.9rem;">枚</span></div>
+            <div class="stat-sub">50%の後に使用</div>
+          </div>
+          <div class="stat-box green">
+            <div class="stat-label">総到着時間</div>
+            <div class="stat-val num" style="color:#34d399;">${fmtSec(s.totalTime)}</div>
+            <div class="stat-sub">加速後残り ${fmtSec(s.finalRem)}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">短縮できた時間</div>
+            <div class="stat-val num">-${fmtSec(s.savedTotal)}</div>
+            <div class="stat-sub">計${selected.totalCount}枚 / ${savedPct}%短縮</div>
+          </div>
+        `;
+
+        // Render Order Comparison (50% first vs 25% first)
+        if (selected.n50 > 0 && selected.n25 > 0) {
+          const sim25First = simulateSequence(
+            origSec,
+            buildSeq25First(selected.n50, selected.n25),
+            initDelay,
+            tapInterval
+          );
+          const diff = sim25First.totalTime - s.totalTime;
+
+          if (tapInterval > 0) {
+            el.orderCheckArea.innerHTML = `
+              <div style="font-size:0.82rem; font-weight:700; color:var(--text-muted); margin-top:4px;">
+                使用順序の実戦比較（連打間隔 Δt = ${fmtSec(tapInterval)}）
+              </div>
+              <div class="order-compare">
+                <div class="compare-box winner">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-size:0.82rem; font-weight:700;">50%先押し → 25%後押し</span>
+                    <span class="badge badge-green">推奨</span>
+                  </div>
+                  <div class="num" style="font-size:1.15rem; font-weight:800; margin-top:4px; color:#34d399;">
+                    到着 ${fmtSec(s.totalTime, 2)}
+                  </div>
+                  <div class="note-text">遅延ロスを最小化（${fmtSec(diff, 2)} 短縮）</div>
+                </div>
+                <div class="compare-box">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-size:0.82rem; font-weight:700;">25%先押し → 50%後押し</span>
+                    <span class="badge badge-red">+${fmtSec(diff, 2)} 遅れ</span>
+                  </div>
+                  <div class="num" style="font-size:1.15rem; font-weight:800; margin-top:4px; color:#fda4af;">
+                    到着 ${fmtSec(sim25First.totalTime, 2)}
+                  </div>
+                  <div class="note-text">先に25%を押すと待機ロスが大きく残る</div>
+                </div>
+              </div>
+            `;
+          } else {
+            el.orderCheckArea.innerHTML = `
+              <div class="banner banner-info" style="margin-bottom:0; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+                <span>連打間隔 Δt = 0秒のため理論上は順序差がありませんが、実戦のタップ間隔が入ると<strong>50%先押し</strong>が有利になります。</span>
+                <button class="btn btn-sm btn-gold" id="btnTryDelay">Δt = 0.5秒で差を検証</button>
+              </div>
+            `;
+            const btn = document.getElementById('btnTryDelay');
+            if (btn) {
+              btn.addEventListener('click', () => {
+                el.tapInterval.value = '0.5';
+                renderSA();
+              });
+            }
+          }
+        } else {
+          el.orderCheckArea.innerHTML = '';
+        }
+
+        // Render Timeline
+        el.timelineSubtitle.textContent = `元 ${fmtSec(origSec, 0)} → 到着 ${fmtSec(s.totalTime)}（計 ${selected.totalCount}枚）`;
+        el.timelineList.innerHTML = s.steps
+          .map((st) => {
+            const pctAfter = Math.max(0, Math.min(100, (st.after / origSec) * 100));
+            const pctBefore = Math.max(0, Math.min(100, (st.before / origSec) * 100));
+            const pctSaved = Math.max(0, pctBefore - pctAfter);
+
+            let badgeHtml = '';
+            let barColor = '#64748b';
+            let rightMain = '';
+            let rightSub = '';
+
+            if (st.type === 's50') {
+              badgeHtml = `<span class="badge badge-gold">50% #${st.stepNo}</span>`;
+              barColor = '#f59e0b';
+              rightMain = `<span style="color:#fbbf24; font-weight:700;">-${fmtSec(st.saved)}</span>`;
+              rightSub = `残り ${fmtSec(st.after)}`;
+            } else if (st.type === 's25') {
+              badgeHtml = `<span class="badge badge-cyan">25% #${st.stepNo}</span>`;
+              barColor = '#38bdf8';
+              rightMain = `<span style="color:#7dd3fc; font-weight:700;">-${fmtSec(st.saved)}</span>`;
+              rightSub = `残り ${fmtSec(st.after)}`;
+            } else if (st.type === 'delay') {
+              badgeHtml = `<span class="badge badge-muted">初動待機</span>`;
+              barColor = '#94a3b8';
+              rightMain = `歩行 ${fmtSec(st.wait)}`;
+              rightSub = `残り ${fmtSec(st.after)}`;
+            } else {
+              badgeHtml = `<span class="badge badge-green">残り歩行</span>`;
+              barColor = '#10b981';
+              rightMain = `到着 ${fmtSec(st.elapsedAfter)}`;
+              rightSub = `歩行 ${fmtSec(st.wait)}`;
+            }
+
+            const midDetail =
+              st.type === 's50' || st.type === 's25'
+                ? `${fmtSec(st.before)} → <strong>${fmtSec(st.after)}</strong>` +
+                  (st.intervalWait > 0 ? ` <span style="color:var(--text-dim); font-size:0.75rem;">(間隔 +${fmtSec(st.intervalWait)})</span>` : '')
+                : `${st.label}`;
+
+            return `
+              <div class="tl-item">
+                <div>${badgeHtml}</div>
+                <div>
+                  <div class="num" style="font-size:0.82rem;">${midDetail}</div>
+                  <div class="tl-bar-wrap">
+                    <div class="tl-bar-rem" style="width:${pctAfter}%; background:${barColor};"></div>
+                    ${st.saved > 0 ? `<div class="tl-bar-saved" style="left:${pctAfter}%; width:${pctSaved}%; background:${barColor};"></div>` : ''}
+                  </div>
+                </div>
+                <div class="num" style="text-align:right;">
+                  <div>${rightMain}</div>
+                  <div style="font-size:0.75rem; color:var(--text-muted);">${rightSub}</div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        // Render Candidates Table
+        el.candCount.textContent = `${list.length}件`;
+        el.candidatesBody.innerHTML = list
+          .map((c, idx) => {
+            const isSel = c.key === selected.key;
+            let tag = '';
+            if (idx === 0 && !isImpossible) {
+              tag = `<span class="badge badge-green">最適</span>`;
+            } else if (c.n25 === 0 && c.n50 > 0) {
+              tag = `<span class="badge badge-gold">50%のみ</span>`;
+            } else if (c.n50 === 0 && c.n25 > 0) {
+              tag = `<span class="badge badge-cyan">25%のみ</span>`;
+            } else {
+              tag = `<span class="badge badge-muted">併用</span>`;
+            }
+
+            return `
+              <tr class="clickable ${isSel ? 'selected' : ''}" data-key="${c.key}">
+                <td>
+                  <span style="color:#fbbf24; font-weight:700;">50%×${c.n50}</span>
+                  <span style="color:var(--text-dim); margin:0 4px;">+</span>
+                  <span style="color:#7dd3fc; font-weight:700;">25%×${c.n25}</span>
+                </td>
+                <td>${c.totalCount}枚</td>
+                <td style="font-weight:700; color:#fff;">${fmtSec(c.sim.totalTime)}</td>
+                <td>${fmtSec(c.sim.finalRem)}</td>
+                <td style="color:#34d399;">-${fmtSec(c.sim.savedTotal)}</td>
+                <td>${c.cost.toFixed(2)}</td>
+                <td>${tag}</td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        // Bind row click
+        el.candidatesBody.querySelectorAll('tr.clickable').forEach((tr) => {
+          tr.addEventListener('click', () => {
+            state.selectedKey = tr.getAttribute('data-key');
+            renderSA();
+          });
+        });
+      }
+
+      // ---------- TA Calculation & Render ----------
+      function calcTATrigger(delta, r1, r2, dt) {
+        // Single item if r2 === null
+        if (r2 === null) {
+          const triggerRem = delta / (1 - r1);
+          return { triggerRem, validTapWindow: triggerRem > 0 };
+        }
+        // Two items: R = (delta + (1 - r2)*dt) / (1 - r1*r2)
+        const triggerRem = (delta + (1 - r2) * dt) / (1 - r1 * r2);
+        const remBeforeSecond = r1 * triggerRem - dt;
+        return { triggerRem, validTapWindow: remBeforeSecond > 0 };
+      }
+
+      function renderTA() {
+        let delta = 0;
+        let myCurrentRem = 0;
+
+        if (state.taMode === 'diff') {
+          delta = clampNum(el.taDelta.value, 0, 36000, 15);
+          const m = clampNum(el.taMyMin.value, 0, 999, 1);
+          const s = clampNum(el.taMySec.value, 0, 59, 30);
+          myCurrentRem = m * 60 + s;
+        } else {
+          const lm = clampNum(el.taLeadMin.value, 0, 999, 1);
+          const ls = clampNum(el.taLeadSec.value, 0, 59, 15);
+          const sm = clampNum(el.taSelfMin.value, 0, 999, 1);
+          const ss = clampNum(el.taSelfSec.value, 0, 59, 30);
+          const leadRem = lm * 60 + ls;
+          myCurrentRem = sm * 60 + ss;
+          delta = myCurrentRem - leadRem;
+        }
+
+        const dt = clampNum(el.taTapInterval.value, 0, 10, 0.5);
+        el.taCurrentDeltaBadge.textContent = delta >= 0 ? `時間差 ${fmtSec(delta)}` : `先行中 (${fmtSec(Math.abs(delta))})`;
+
+        if (delta <= 0) {
+          el.taSummaryBanner.innerHTML = `
+            <div class="banner banner-warn">
+              自分の部隊が先行部隊より<strong>${delta === 0 ? '同時着弾' : fmtSec(Math.abs(delta)) + ' 早い'}</strong>ため、加速でのTA合わせは不要です（自分の出発を遅らせてください）。
+            </div>
+          `;
+          el.taCards.innerHTML = '';
+          renderTARefTable(dt);
+          return;
+        }
+
+        const plans = [
+          { id: '25x1', name: '25%加速 × 1枚', count: 1, cost: 1.0, badge: 'badge-cyan', r1: 0.75, r2: null, formula: '4 × Δ' },
+          { id: '50x1', name: '50%加速 × 1枚', count: 1, cost: 2.41, badge: 'badge-gold', r1: 0.50, r2: null, formula: '2 × Δ' },
+          { id: '25x2', name: '25%加速 × 2枚', count: 2, cost: 2.0, badge: 'badge-cyan', r1: 0.75, r2: 0.75, formula: '2.29 × Δ' },
+          { id: '50+25', name: '50% × 1 ＋ 25% × 1', count: 2, cost: 3.41, badge: 'badge-gold', r1: 0.50, r2: 0.75, formula: '1.60 × Δ' },
+          { id: '50x2', name: '50%加速 × 2枚', count: 2, cost: 4.82, badge: 'badge-gold', r1: 0.50, r2: 0.50, formula: '1.33 × Δ' }
+        ];
+
+        const evaluated = plans.map((p) => {
+          const res = calcTATrigger(delta, p.r1, p.r2, dt);
+          const waitSec = myCurrentRem - res.triggerRem;
+          const feasible = res.validTapWindow && myCurrentRem >= res.triggerRem - 1e-6;
+          return { ...p, ...res, waitSec, feasible };
+        });
+
+        // Pick best feasible (prefer 1 item, then lowest cost)
+        const feasibleOnes = evaluated
+          .filter((p) => p.feasible)
+          .sort((a, b) => (a.count !== b.count ? a.count - b.count : a.cost - b.cost));
+        const bestId = feasibleOnes.length > 0 ? feasibleOnes[0].id : null;
+
+        if (bestId) {
+          const best = feasibleOnes[0];
+          el.taSummaryBanner.innerHTML = `
+            <div class="banner banner-ok">
+              <strong>おすすめ：${best.name}</strong> — 自分の残り時間が <strong>${fmtMMSS(best.triggerRem, true)}（${fmtSec(best.triggerRem)}）</strong> になった瞬間に使用（あと <strong>${fmtSec(Math.max(0, best.waitSec))}</strong> 待つ）。
+            </div>
+          `;
+        } else {
+          el.taSummaryBanner.innerHTML = `
+            <div class="banner banner-warn">
+              自分の残り時間（${fmtSec(myCurrentRem, 0)}）が短すぎるため、2枚以内のタイミング合わせでは時間差 ${fmtSec(delta)} を吸収できません（3枚以上またはSA連打が必要です）。
+            </div>
+          `;
+        }
+
+        el.taCards.innerHTML = evaluated
+          .map((p) => {
+            const isRec = p.id === bestId;
+            const statusBadge = !p.feasible
+              ? `<span class="badge badge-red">残り時間不足</span>`
+              : isRec
+              ? `<span class="badge badge-green">おすすめ</span>`
+              : `<span class="badge badge-muted">実行可能</span>`;
+
+            const waitLine = p.feasible
+              ? `あと <strong style="color:#34d399;">${fmtSec(Math.max(0, p.waitSec))}</strong> 待って押す`
+              : `必要残り時間より ${fmtSec(p.triggerRem - myCurrentRem)} 不足`;
+
+            return `
+              <div class="ta-card ${isRec ? 'recommended' : ''} ${!p.feasible ? 'impossible' : ''}">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                  <span class="badge ${p.badge}">${p.name}</span>
+                  ${statusBadge}
+                </div>
+                <div style="margin: 6px 0;">
+                  <div style="font-size:0.75rem; color:var(--text-muted);">押すべき自分の残り時間</div>
+                  <div class="ta-big-time num">${fmtMMSS(p.triggerRem, true)}</div>
+                  <div class="note-text num">(${fmtSec(p.triggerRem)} / 目安 ${p.formula})</div>
+                </div>
+                <div class="note-text num" style="padding-top:6px; border-top:1px solid var(--border);">
+                  ${waitLine}
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        renderTARefTable(dt, delta);
+      }
+
+      function renderTARefTable(dt, activeDelta) {
+        const deltas = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60];
+        el.taRefBody.innerHTML = deltas
+          .map((d) => {
+            const t25 = calcTATrigger(d, 0.75, null, dt).triggerRem;
+            const t50 = calcTATrigger(d, 0.50, null, dt).triggerRem;
+            const t25x2 = calcTATrigger(d, 0.75, 0.75, dt).triggerRem;
+            const t5025 = calcTATrigger(d, 0.50, 0.75, dt).triggerRem;
+            const t50x2 = calcTATrigger(d, 0.50, 0.50, dt).triggerRem;
+            const isSel = Math.abs(d - activeDelta) < 0.01;
+            return `
+              <tr class="clickable ${isSel ? 'selected' : ''}" data-ref-delta="${d}">
+                <td style="font-weight:700; color:#fff;">${d}秒遅れ</td>
+                <td style="color:#7dd3fc;">${fmtMMSS(t25, true)}</td>
+                <td style="color:#fbbf24;">${fmtMMSS(t50, true)}</td>
+                <td>${fmtMMSS(t25x2, true)}</td>
+                <td>${fmtMMSS(t5025, true)}</td>
+                <td>${fmtMMSS(t50x2, true)}</td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        el.taRefBody.querySelectorAll('tr.clickable').forEach((tr) => {
+          tr.addEventListener('click', () => {
+            const d = parseFloat(tr.getAttribute('data-ref-delta'));
+            state.taMode = 'diff';
+            syncTAModeUI();
+            el.taDelta.value = d;
+            // Ensure current remaining time is large enough to showcase 25%x1 nicely if smaller
+            const cur = clampNum(el.taMyMin.value, 0, 999, 0) * 60 + clampNum(el.taMySec.value, 0, 59, 0);
+            if (cur < d * 4) {
+              const suggested = d * 4 + 15;
+              el.taMyMin.value = Math.floor(suggested / 60);
+              el.taMySec.value = Math.round(suggested % 60);
+            }
+            renderTA();
+          });
+        });
+      }
+
+      function syncTAModeUI() {
+        document.querySelectorAll('#taModeToggle button').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-tamode') === state.taMode);
+        });
+        el.taDiffInputs.style.display = state.taMode === 'diff' ? 'block' : 'none';
+        el.taBothInputs.style.display = state.taMode === 'both' ? 'block' : 'none';
+      }
+
+      // ---------- Event Listeners ----------
+      // Main tabs
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tab = btn.getAttribute('data-tab');
+          state.activeTab = tab;
+          document.querySelectorAll('.tab-btn').forEach((b) => {
+            const active = b.getAttribute('data-tab') === tab;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+          document.querySelectorAll('.tab-content').forEach((sec) => {
+            sec.classList.toggle('active', sec.id === 'tab-' + tab);
+          });
+        });
+      });
+
+      // SA inputs
+      ['origMin', 'origSec', 'targetSec', 'weight50', 'initDelay', 'tapInterval', 'max50', 'max25'].forEach((id) => {
+        el[id].addEventListener('input', () => {
+          state.selectedKey = null;
+          renderSA();
+        });
+      });
+
+      el.unlim50.addEventListener('change', () => {
+        el.max50.disabled = el.unlim50.checked;
+        state.selectedKey = null;
+        renderSA();
+      });
+
+      el.unlim25.addEventListener('change', () => {
+        el.max25.disabled = el.unlim25.checked;
+        state.selectedKey = null;
+        renderSA();
+      });
+
+      // Presets
+      document.querySelectorAll('#origPresets .chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sec = parseInt(btn.getAttribute('data-sec'), 10);
+          el.origMin.value = Math.floor(sec / 60);
+          el.origSec.value = sec % 60;
+          state.selectedKey = null;
+          renderSA();
+        });
+      });
+
+      document.querySelectorAll('#targetPresets .chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          el.targetSec.value = btn.getAttribute('data-target');
+          state.selectedKey = null;
+          renderSA();
+        });
+      });
+
+      document.querySelectorAll('#weightBox .chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          el.weight50.value = btn.getAttribute('data-w');
+          state.selectedKey = null;
+          renderSA();
+        });
+      });
+
+      // Basis toggle
+      document.querySelectorAll('#basisToggle button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.basis = btn.getAttribute('data-basis');
+          document.querySelectorAll('#basisToggle button').forEach((b) => {
+            b.classList.toggle('active', b === btn);
+          });
+          state.selectedKey = null;
+          renderSA();
+        });
+      });
+
+      // Optimization mode radio
+      document.querySelectorAll('#optModes input[name="optMode"]').forEach((radio) => {
+        radio.addEventListener('change', () => {
+          state.optMode = radio.value;
+          document.querySelectorAll('#optModes .mode-option').forEach((opt) => {
+            opt.classList.toggle('active', opt.querySelector('input').checked);
+          });
+          state.selectedKey = null;
+          renderSA();
+        });
+      });
+
+      // TA mode toggle
+      document.querySelectorAll('#taModeToggle button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.taMode = btn.getAttribute('data-tamode');
+          syncTAModeUI();
+          renderTA();
+        });
+      });
+
+      // TA inputs
+      ['taDelta', 'taMyMin', 'taMySec', 'taLeadMin', 'taLeadSec', 'taSelfMin', 'taSelfSec', 'taTapInterval'].forEach((id) => {
+        el[id].addEventListener('input', renderTA);
+      });
+
+      document.querySelectorAll('#taDeltaPresets .chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          el.taDelta.value = btn.getAttribute('data-d');
+          renderTA();
+        });
+      });
+
+      // Reset
+      document.getElementById('btnReset').addEventListener('click', () => {
+        el.origMin.value = 5;
+        el.origSec.value = 0;
+        el.targetSec.value = 3;
+        el.weight50.value = 2.41;
+        el.initDelay.value = 0;
+        el.tapInterval.value = 0;
+        el.unlim50.checked = true;
+        el.max50.disabled = true;
+        el.max50.value = 10;
+        el.unlim25.checked = true;
+        el.max25.disabled = true;
+        el.max25.value = 20;
+        state.basis = 'total';
+        state.optMode = 'cost';
+        state.selectedKey = null;
+        document.querySelectorAll('#basisToggle button').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-basis') === 'total');
+        });
+        document.querySelectorAll('#optModes input[name="optMode"]').forEach((r) => {
+          r.checked = r.value === 'cost';
+          r.closest('.mode-option').classList.toggle('active', r.checked);
+        });
+
+        el.taDelta.value = 15;
+        el.taMyMin.value = 1;
+        el.taMySec.value = 30;
+        el.taLeadMin.value = 1;
+        el.taLeadSec.value = 15;
+        el.taSelfMin.value = 1;
+        el.taSelfSec.value = 30;
+        el.taTapInterval.value = 0.5;
+        state.taMode = 'diff';
+        syncTAModeUI();
+
+        renderSA();
+        renderTA();
+      });
+
+      // Initial render
+      renderSA();
+      renderTA();
+    })();
+  </script>
+</body>
+</html>
